@@ -6,4 +6,4 @@ def readMoney(image_path):
     print("money read: " + money)
     return money
 
-readMoney('images/tesseract/Screenshot 2026-08-10 013325.png')
+readMoney('images/tesseract/round money.png')
