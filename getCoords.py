@@ -1,6 +1,7 @@
 import pynput as pyin
+import os 
 
-class coordClicker:
+class Coord_Clicker:
     def __init__(self, coordFilePath, coordName, coordNum, nextClicker=None):
         self.clickCounter = 0
         self.coordFile = coordFilePath
@@ -35,10 +36,39 @@ class coordClicker:
             return False
 
 def getCoords():
-    animalUpgrade = coordClicker('coords/laptop/animalUpgradeCoords.txt', 'animal upgrade', 7)
-    animal = coordClicker('coords/laptop/animalCoords.txt', 'animal', 8, animalUpgrade)
-    farmUpgrade = coordClicker('coords/laptop/farmUpgradeCoords.txt', 'farm upgrade', 4, animal)
-    farm = coordClicker('coords/laptop/farmCoords.txt', 'farm', 18, farmUpgrade)
-    farm.getCoords()
+    farmPlot = Coord_Clicker('coords/laptop/farmPlotCoords.txt', 'farm plot', 18)
+    farmUpgradePlot = Coord_Clicker('coords/laptop/farmUpgradeCoords.txt', 'farm upgrade', 4)
+    farmPlot.nextClicker = farmUpgradePlot
+    animalPlot = Coord_Clicker('coords/laptop/animalCoords.txt', 'animal', 8)
+    farmUpgradePlot.nextClicker = animalPlot
+    animalUpgradePlot = Coord_Clicker('coords/laptop/animalUpgradeCoords.txt', 'animal upgrade', 7)
+    animalPlot.nextClicker = animalUpgradePlot
+    menu = Coord_Clicker('coords/laptop/menuCoords.txt', 'menu', 5)
+    animalUpgradePlot.nextClicker = menu
+    crop = Coord_Clicker('coords/laptop/cropCoords.txt', 'crop', 4)
+    menu.nextClicker = crop
+    livestock = Coord_Clicker('coords/laptop/livestockCoords.txt', 'livestock', 4)
+    crop.nextClicker = livestock
+    cropUpgrade = Coord_Clicker('coords/laptop/cropUpgradeCoords.txt', 'crop upgrade', 5)
+    livestock.nextClicker = cropUpgrade
+    livestockUpgrade = Coord_Clicker('coords/laptop/livestockUpgradeCoords.txt', 'livestock upgrade', 3)
+    cropUpgrade.nextClicker = livestockUpgrade
+    mainUpgrade = Coord_Clicker('coords/laptop/mainUpgradeCoords.txt', 'main upgrade', 6)
+    livestockUpgrade.nextClicker = mainUpgrade
+    endTurn = Coord_Clicker('coords/laptop/endTurnCoords.txt', 'end turn', 1)
+    mainUpgrade.nextClicker = endTurn
+
+    farmPlot.getCoords()
+
+def getRegions():
+    print("Hello, please click on the NW and SE corners of the following regions")
+    gameRegion = Coord_Clicker('coords/laptop/gameRegion.txt', 'game region', 2)
+    moneyRegion = Coord_Clicker('coords/laptop/moneyRegion.txt', 'money region', 2)
+    gameRegion.nextClicker = moneyRegion
+    cropCostRegion = Coord_Clicker('coords/laptop/cropCostRegion.txt', 'crop cost region', 2)
+    moneyRegion.nextClicker = cropCostRegion
+
+    gameRegion.getCoords()
+
 
 getCoords()

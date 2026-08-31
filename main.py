@@ -1,29 +1,37 @@
 import keyboard
 import pyautogui as pag
 import time
+from screenReading import readTurnValues
 
-gameRegion = (780, 490, 1000, 600)
-coords = dict()
-coords['farmSpots'] = [
-        (1143, 801), 
-        (1201, 821), 
-        (1264, 837), 
-        (1142, 842), 
-        (1203, 862), 
-        (1262, 883), 
-        (1067, 861), 
-        (1134, 879), 
-        (1205, 905), 
-        (999, 880 ),
-        (1057, 901), 
-        (1137, 915), 
-        (943, 899),
-        (1011, 912), 
-        (1073, 943), 
-        (957, 936),
-        (1005, 953), 
-        (1073, 973), 
-    ]
+class TWF_API:
+    def __init__(self, coordsFolder, gameRegion):
+        self.gameRegion = gameRegion
+        self.coords = dict()
+        self.initCoords(coordsFolder)
+        self.farmStatus = {"farm": [0]*18, "farmUpgrade": [0]*4, "animal": [0]*8, "animalUpgrade": [0]*7,
+                           "menus": [0]*5, }
+
+
+    def initCoords(self, coordFileFolder):
+        with open(f'{coordFileFolder}/farmCoords.txt', 'r') as file:
+            self.coords['farmSpots'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+        with open(f'{coordFileFolder}/farmUpgradeCoords.txt', 'r') as file:
+            self.coords['farmUpgrade'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+        with open(f'{coordFileFolder}/animalCoords.txt', 'r') as file:
+            self.coords['animalSpots'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+        with open(f'{coordFileFolder}/animalUpgradeCoords.txt', 'r') as file:
+            self.coords['animalUpgrade'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+
+    def readValues(self):
+
+    def openMenus(self):
+        for coord in self.coords['']
+
+    def plantCrop(self, cropType, plotNum):
+        selectCrop(cropType)
+        pag.click(self.coords['farmSpots'][plotNum])
+
+api = TWF_API("coords/laptop", (780, 490, 1000, 600))
 
 def main():
     print('starting macro')
