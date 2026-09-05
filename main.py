@@ -8,182 +8,156 @@ class TWF_API:
         self.gameRegion = gameRegion
         self.coords = dict()
         self.initCoords(coordsFolder)
-        self.farmStatus = {"farm": [0]*18, "farmUpgrade": [0]*4, "animal": [0]*8, "animalUpgrade": [0]*7,
-                           "menus": [0]*5, }
-
+        self.selected = None
+        self.farmStatus = {"farm": [None]*18, "farmUpgrade": [None]*4, "animal": [None]*8, "animalUpgrade": [None]*7,
+                           "menus": [None]*5, "upgrades": [False]*6}
 
     def initCoords(self, coordFileFolder):
-        with open(f'{coordFileFolder}/farmCoords.txt', 'r') as file:
-            self.coords['farmSpots'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
-        with open(f'{coordFileFolder}/farmUpgradeCoords.txt', 'r') as file:
-            self.coords['farmUpgrade'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
         with open(f'{coordFileFolder}/animalCoords.txt', 'r') as file:
-            self.coords['animalSpots'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+            self.coords['animalCoords'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
         with open(f'{coordFileFolder}/animalUpgradeCoords.txt', 'r') as file:
-            self.coords['animalUpgrade'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+            self.coords['animalUpgradeCoords'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+        with open(f'{coordFileFolder}/cropCoords.txt', 'r') as file:
+            self.coords['cropCoords'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+        with open(f'{coordFileFolder}/cropUpgradeCoords.txt', 'r') as file:
+            self.coords['cropUpgradeCoords'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+        with open(f'{coordFileFolder}/endTurnCoords.txt', 'r') as file:
+            self.coords['endTurnCoords'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+        with open(f'{coordFileFolder}/farmPlotCoords.txt', 'r') as file:
+            self.coords['farmPlotCoords'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+        with open(f'{coordFileFolder}/farmUpgradeCoords.txt', 'r') as file:
+            self.coords['farmUpgradeCoords'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+        with open(f'{coordFileFolder}/livestockCoords.txt', 'r') as file:
+            self.coords['livestockCoords'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+        with open(f'{coordFileFolder}/livestockUpgradeCoords.txt', 'r') as file:
+            self.coords['livestockUpgradeCoords'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+        with open(f'{coordFileFolder}/mainUpgradeCoords.txt', 'r') as file:
+            self.coords['mainUpgradeCoords'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+        with open(f'{coordFileFolder}/menuCoords.txt', 'r') as file:
+            self.coords['menuCoords'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
+
+    def main(self):
+        print('initiating the third world farmer')
+        while True:
+            self.openMenus()
+            print('planting corn')
+            for i in range(18):
+                self.plantCrop('corn', i)
+            print('placing chickens')
+            for i in range(8):
+                self.placeAnimal('chicken', i)
+            self.passYear()
 
     def readValues(self):
+        pass
 
     def openMenus(self):
-        for coord in self.coords['']
+        for coord in self.coords['menuCoords']:
+            pag.click(coord)
+            time.sleep(0.3)
 
     def plantCrop(self, cropType, plotNum):
-        selectCrop(cropType)
-        pag.click(self.coords['farmSpots'][plotNum])
+        if self.selected != cropType:
+            self.selectCrop(cropType)
+        pag.click(self.coords['farmPlotCoords'][plotNum])
+        self.farmStatus['farm'][plotNum] = cropType
+        time.sleep(0.2)
 
-api = TWF_API("coords/laptop", (780, 490, 1000, 600))
+    def selectCrop(self, cropType):
+        cropCoords = {
+            "corn": self.coords['cropCoords'][0],
+            "wheat": self.coords['cropCoords'][1],
+            "cotton": self.coords['cropCoords'][2],
+            "peanut": self.coords['cropCoords'][3]
+            }
+        pag.click(cropCoords[cropType])
+        time.sleep(0.4)
+        self.selected = cropType
 
-def main():
-    print('starting macro')
-    while True:
-        if keyboard.is_pressed('c'):
-            plantCorn()
-        elif keyboard.is_pressed('w'):
-            plantWheat()
-        elif keyboard.is_pressed('k'):
-            plantCotton()
-        elif keyboard.is_pressed('p'):
-            plantPeanut()
-        elif keyboard.is_pressed('1'):
-            ThirdWorldFarmer()
-        elif keyboard.is_pressed('3'):
-            cornSpam()
-        elif keyboard.is_pressed('y'):
-            passYear()
-        elif keyboard.is_pressed('o'):
-            pag.click(1143, 801)
-        elif keyboard.is_pressed('z'):
-            break
-        time.sleep(0.5)
-    print('program ended')
+    def placeAnimal(self, animalType, plotNum):
+        if self.selected != animalType:
+            self.selectAnimal(animalType)
+        pag.click(self.coords['animalCoords'][plotNum])
+        self.farmStatus['animal'][plotNum] = animalType
+        time.sleep(0.2)
 
-def selectCrops():
-    # make sure crop menu open
-    try:
-        pag.locateCenterOnScreen('images/corn.png', region=gameRegion)
-    except: # either menu closed or we are poor
-        try: pag.locateCenterOnScreen('images/noCorn.png', region=gameRegion)
-        except: # menu closed so open it
-            menuCoords = pag.locateCenterOnScreen('images/crops.png', region=gameRegion) 
-            pag.click(menuCoords) # click crop menu
-            time.sleep(1)
+    def selectAnimal(self, animalType):
+        animalCoords = {
+            "chicken": self.coords['animalCoords'][0],
+            "pig": self.coords['animalCoords'][1],
+            "cattle": self.coords['animalCoords'][2],
+            "elephant": self.coords['animalCoords'][3],
+            }
+        pag.click(animalCoords[animalType])
+        time.sleep(0.3)
+        self.selected = animalType
 
-def selectUpgrades():
-    # make sure upgrade menu open
-    try:
-        pag.locateCenterOnScreen('images/phone.png', region=gameRegion)
-    except: # either menu closed or we are poor
-        try: pag.locateCenterOnScreen('images/noPhone.png', region=gameRegion)
-        except: # menu closed so open it
-            menuCoords = pag.locateCenterOnScreen('images/upgrades.png', region=gameRegion) 
-            pag.click(menuCoords) # click upgrades menu
-            time.sleep(1)
- 
-def plantCorn():
-    print('CORRRRN')
-    # open crop menu
-    selectCrops()
-    # select corn icon
-    try:
-        plantCoords = list(pag.locateAllOnScreen('images/corn.png', region=gameRegion))
-        if  len(plantCoords) == 1: # crop not already selected
-            pag.click(plantCoords[0][0:2])
-        plantCrop()
-    except: # cant afford 
-        print('POOR') 
-        
-def plantWheat():
-    print('WHEEEEAAAT')
-    # open crop menu
-    selectCrops()
-    # select wheat icon
-    try:
-        plantCoords = list(pag.locateAllOnScreen('images/wheat.png', region=gameRegion))
-        if  len(plantCoords) == 1: # crop not already selected
-            pag.click(plantCoords[0][0:2])
-        plantCrop()
-    except: # cant afford 
-        print('POOR')
+    def placeFarmUpgrade(self, upgradeType, plotNum):
+        if self.selected != upgradeType:
+            self.selectFarmUpgrade(upgradeType)
+        pag.click(self.coords['farmUpgradeCoords'][plotNum])
+        self.farmStatus['farmUpgrade'][plotNum] = upgradeType
+        time.sleep(0.2)
 
-def plantCotton():
-    print('COOOOOOOTON')
-    # open crop menu
-    selectCrops()
-    # select cotton icon
-    try:
-        plantCoords = list(pag.locateAllOnScreen('images/cotton.png', region=gameRegion))
-        if  len(plantCoords) == 1: # crop not already selected
-            pag.click(plantCoords[0][0:2])
-        plantCrop()
-    except: # cant afford 
-        print('POOR')
+    def selectFarmUpgrade(self, upgradeType):
+        farmUpgradeCoords = {
+            "shovel": self.coords['farmUpgradeCoords'][0],
+            "scythe": self.coords['farmUpgradeCoords'][1],
+            "plow": self.coords['farmUpgradeCoords'][2],
+            "tractor": self.coords['farmUpgradeCoords'][3],
+            "harvester": self.coords['farmUpgradeCoords'][4]
+            }
+        pag.click(farmUpgradeCoords[upgradeType])
+        time.sleep(0.3)
+        self.selected = upgradeType
 
-def plantPeanut():
-    print('peanut')
-    # open crop menu
-    selectCrops()
-    # select peanut icon
-    try:
-        plantCoords = list(pag.locateAllOnScreen('images/peanut.png', region=gameRegion))
-        if  len(plantCoords) == 1: # crop not already selected
-            pag.click(plantCoords[0][0:2])
-        plantCrop()
-    except: # cant afford 
-        print('POOR')
+    def placeAnimalUpgrade(self, upgradeType, plotNum):
+        if self.selected != upgradeType:
+            self.selectAnimalUpgrade(upgradeType)
+        pag.click(self.coords['animalUpgradeCoords'][plotNum])
+        self.farmStatus['animalUpgrade'][plotNum] = upgradeType
+        time.sleep(0.2)
 
-def plantCrop():
-    # slight delay and cursor move for the first plot to register
-    pag.moveTo(*coords['farmSpots'][0])
-    # click every farm square
-    for tile in coords['farmSpots']:
-        pag.click(tile)
-        try: pag.locateCenterOnScreen('images/selectedCropMenu.png', region=gameRegion)
-        except: break
+    def selectAnimalUpgrade(self, upgradeType):
+        animalUpgradeCoords = {
+            "shed": self.coords['animalUpgradeCoords'][0],
+            "well": self.coords['animalUpgradeCoords'][1],
+            "barn": self.coords['animalUpgradeCoords'][2],
+            }
+        pag.click(animalUpgradeCoords[upgradeType])
+        time.sleep(0.3)
+        self.selected = upgradeType
 
-def passYear():
-    try: 
-        playCoords = pag.locateCenterOnScreen('images/play.png', region=gameRegion)
-        pag.moveTo(playCoords)
-        pag.click(playCoords) # end of year screen
-        time.sleep(3)
-        play2Coords = pag.locateCenterOnScreen('images/play2.png', region=gameRegion)
-        pag.click(play2Coords) # continue
-        try: # click accept on the event if we go negative
-            pag.click(pag.locateCenterOnScreen('images/accept.png'))
-        except: pass
-    except:
-        print('error starting new year')
+    def buyMainUpgrade(self, upgradeType):
+        mainUpgradeCoords = {
+            "cellphone": self.coords['mainUpgradeCoords'][1],
+            "road": self.coords['mainUpgradeCoords'][2],
+            "school": self.coords['mainUpgradeCoords'][3],
+            "hospital": self.coords['mainUpgradeCoords'][4],
+            "representative": self.coords['mainUpgradeCoords'][5],
+            "insurance": self.coords['mainUpgradeCoords'][6],
+            }
+        pag.click(mainUpgradeCoords[upgradeType])
+        time.sleep(0.3)
+        pag.click(mainUpgradeCoords[0]) # buy button is in a fixed spot
+        time.sleep(0.3)  
+        self.farmStatus['upgrades'][list(mainUpgradeCoords.keys()).index(upgradeType)] = True
 
-def cornSpam():
-    print('corninator')
-    while True:
-        if keyboard.is_pressed('x'): break
-        plantCorn()
-        time.sleep(0.1)
-        passYear()
-
-def buyUpgrades():
-    print('checking for upgrades')
-    selectUpgrades()
-    try: pag.click(pag.locateCenterOnScreen('images/phone.png'))
-    except:
-        try: pag.click(pag.locateCenterOnScreen('images/road.png'))
+    def passYear(self):
+        pag.click(self.coords['endTurnCoords'][0])
+        time.sleep(1)
+        # click occasionally misses, so double check it
+        try: 
+            pag.locateCenterOnScreen('images/tidbits/calendar.png', region=self.gameRegion, confidence=0.9)
+            print('year complete')
         except: 
-            try: pag.click(pag.locateCenterOnScreen('images/school.png'))
-            except: 
-                try: pag.click(pag.locateCenterOnScreen('images/rep.png'))
-                except: 
-                    try: pag.click(pag.locateCenterOnScreen('images/insurance.png'))
-                    except: return
+            pag.click(self.coords['endTurnCoords'][0])
+            print('initial click failed, trying again')
+        time.sleep(3)
+        pag.click(self.coords['endTurnCoords'][1])
+        time.sleep(1)
+        self.selected = None
 
-def ThirdWorldFarmer():
-    print('john farmer has been activated')
-    while True:
-        if keyboard.is_pressed('x'): break
-        plantCorn()
-        time.sleep(0.1)
-        buyUpgrades()
-        time.sleep(0.1)
-        passYear()
-
-main()
+api = TWF_API("coords/laptop", (480, 440, 2000, 1040))
+time.sleep(3)
+api.main()

@@ -53,6 +53,7 @@ def getCoords():
     livestock.nextClicker = cropUpgrade
     livestockUpgrade = Coord_Clicker('coords/laptop/livestockUpgradeCoords.txt', 'livestock upgrade', 3)
     cropUpgrade.nextClicker = livestockUpgrade
+    # main upgrade buy button must be added manually to line 1 (since u usually dont have enought money to buy it)
     mainUpgrade = Coord_Clicker('coords/laptop/mainUpgradeCoords.txt', 'main upgrade', 6)
     livestockUpgrade.nextClicker = mainUpgrade
     endTurn = Coord_Clicker('coords/laptop/endTurnCoords.txt', 'end turn', 1)
