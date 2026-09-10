@@ -144,19 +144,29 @@ class TWF_API:
         self.farmStatus['upgrades'][list(mainUpgradeCoords.keys()).index(upgradeType)] = True
 
     def passYear(self):
-        pag.click(self.coords['endTurnCoords'][0])
-        time.sleep(1)
-        # click occasionally misses, so double check it
-        try: 
-            pag.locateCenterOnScreen('images/tidbits/calendar.png', region=self.gameRegion, confidence=0.9)
-            print('year complete')
-        except: 
+        # previously, clicks would occasionally miss, throwing off the game loop
+        # to avoid this, pass year will continually run until confirmation is found that each screen is progressed
+        print('passing year')
+        success = False
+        while not success: # repeatedly try to click end turn
             pag.click(self.coords['endTurnCoords'][0])
-            print('initial click failed, trying again')
-        time.sleep(3)
-        pag.click(self.coords['endTurnCoords'][1])
-        time.sleep(1)
-        self.selected = None
+            time.sleep(3) # wait for calendar animation to finish
+            try: 
+                pag.locateCenterOnScreen('images/tidbits/annual report.png', region=self.gameRegion, confidence=0.9)
+                success = True
+            except:
+                print('failed to end year, trying again')
+        success = False
+        while not success: # repeat logic to get to start new turn
+            pag.click(self.coords['endTurnCoords'][1])
+            time.sleep(0.5) 
+            try: 
+                pag.locateCenterOnScreen('images/tidbits/crops.png', region=self.gameRegion, confidence=0.9)
+                success = True
+            except:
+                print('failed to start new year, trying again') 
+
+
 
 api = TWF_API("coords/laptop", (480, 440, 2000, 1040))
 time.sleep(3)
