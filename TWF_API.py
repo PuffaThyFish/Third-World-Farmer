@@ -1,18 +1,24 @@
 import keyboard
 import pyautogui as pag
+from pyautogui import ImageNotFoundException
 import time
-from screenReading import readTurnValues
+from screenReading import readMoneyFromImage, readPricesFromImage
 
 class TWF_API:
-    def __init__(self, coordsFolder, gameRegion):
+    def __init__(self, coordsFolder, gameRegion, moneyRegion, cropPricesRegion):
         self.gameRegion = gameRegion
         self.topGameRegion = (gameRegion[0], gameRegion[1], gameRegion[2], gameRegion[3]//2)
         self.leftGameRegion = (gameRegion[0], gameRegion[1], gameRegion[2]//3, gameRegion[3])
+        self.moneyRegion = moneyRegion
+        self.cropPricesRegion = cropPricesRegion
         self.coords = dict()
         self.initCoords(coordsFolder)
         self.selected = None
         self.farmStatus = {"farm": [None]*18, "farmUpgrade": [None]*4, "animal": [None]*8, "animalUpgrade": [None]*7,
                            "menus": [None]*5, "upgrades": [False]*6}
+        self.currentYear = 0
+        self.currentMoney = 0
+        self.cropPrices = {"corn": None, "wheat": None, "cotton": None, "peanuts": None}
 
     def initCoords(self, coordFileFolder):
         with open(f'{coordFileFolder}/animalCoords.txt', 'r') as file:
@@ -38,8 +44,20 @@ class TWF_API:
         with open(f'{coordFileFolder}/menuCoords.txt', 'r') as file:
             self.coords['menuCoords'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
 
-    def readValues(self):
-        pass
+    def readTextValues(self):
+        self.currentMoney = self.getMoney()
+        cornPrice, wheatPrice, cottonPrice, peanutPrice = self.getCropPrices()
+
+    def getMoney(self):
+        currentMoneyImage = pag.screenshot(region=self.moneyRegion)
+        currentMoney = readMoneyFromImage(currentMoneyImage)
+        print(f"current money: ${currentMoney}")
+        return currentMoney
+
+    def getCropPrices(self):
+        cropPricesImage = pag.screenshot(region=self.cropPricesRegion)
+        prices = readPricesFromImage(cropPricesImage)
+        return prices
 
     def openMenus(self):
         for coord in self.coords['menuCoords']:
@@ -49,7 +67,8 @@ class TWF_API:
     def plantCrop(self, cropType, plotNum):
         if self.selected != cropType:
             self.selectCrop(cropType)
-        pag.click(self.coords['farmPlotCoords'][plotNum])
+        pag.moveTo(self.coords['farmPlotCoords'][plotNum])
+        pag.click()
         self.farmStatus['farm'][plotNum] = cropType
         time.sleep(0.2)
 
@@ -133,6 +152,9 @@ class TWF_API:
         time.sleep(0.3)  
         self.farmStatus['upgrades'][list(mainUpgradeCoords.keys()).index(upgradeType)] = True
 
+    def resetFarmStatus(self):
+        self.farmStatus['farm'] = [None]*18
+
     def passYear(self):
         # previously, clicks would occasionally miss, throwing off the game loop
         # to avoid this, pass year will continually run until confirmation is found that each screen is progressed
@@ -153,24 +175,40 @@ class TWF_API:
             try: 
                 pag.locateCenterOnScreen('images/tidbits/crop2.png', region=self.leftGameRegion, grayscale=True, confidence=0.9)
                 success = True
-            except:
-                print('failed to start new year, trying again') 
-        print('year passed!')
+            except ImageNotFoundException: # while the click may have missed, this can also happen if the mercy popups appear, so try to find and click accept
+                try: 
+                    pag.locateCenterOnScreen('images/tidbits/popupbox.png', region=self.gameRegion, grayscale=True, confidence=0.9)
+                    pag.click(self.coords['endTurnCoords'][2]) # click accept button
+                    success = True
+                    time.sleep(0.2)
+                except ImageNotFoundException:
+                    try: 
+                        pag.locateCenterOnScreen('images/tidbits/gameOver.png', region=self.gameRegion, grayscale=True, confidence=0.9)
+                        for i in range(20): print('--------------the farm has fallen--------------')
+                        return 50/0
+                    except ImageNotFoundException: print('failed to start new year, trying again') 
+        self.resetFarmStatus()
+        self.currentYear += 1
+        print('-------year passed!-------')
+        print(f'current year: {self.currentYear} \n')
 
 class TWF_API_TESTER(TWF_API):
-    def __init__(self, coordsFolder, gameRegion):
-        super().__init__(coordsFolder, gameRegion)
+    def __init__(self, coordsFolder, gameRegion, moneyRegion, cropPricesRegion):
+        super().__init__(coordsFolder, gameRegion, moneyRegion, cropPricesRegion)
 
     def main(self):
         print('entered debugging mode, press a hotkey to test function')
         while True:
-            if keyboard.is_pressed('p'):
+            if keyboard.is_pressed('esc'): break
+            elif keyboard.is_pressed('p'):
                 self.passYear()
                 time.sleep(0.2)
+            elif keyboard.is_pressed('r'):
+                self.readTextValues()
 
 
-# api = TWF_API_TESTER("coords/laptop", (480, 440, 2000, 1040))
-# time.sleep(3)
-# api.main()
+
+api = TWF_API_TESTER("coords/laptop", (480, 440, 2000, 1040), (2080, 458, 99, 30), (593, 461, 391, 26))
+api.main()
 
 

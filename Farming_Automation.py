@@ -6,7 +6,7 @@ class JohnFarmer:
         self.api = TWF_API(coordsFolder, gameRegion)
 
     def tierOneAutomation(self):
-        print('farming like a chud')
+        print('the third world shall tremble')
         while True:
             self.api.openMenus()
             print('planting corn')
@@ -18,5 +18,7 @@ class JohnFarmer:
             self.api.passYear()
 
 
-farmer = JohnFarmer("coords/laptop", (480, 440, 2000, 1040))
+farmer = JohnFarmer("coords/laptop", (480, 440, 2000, 1040), (2080, 458, 99, 30), (593, 461, 391, 26))
+print('the farmer awakes...')
 time.sleep(3)
+farmer.tierOneAutomation()
