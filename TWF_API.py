@@ -6,6 +6,8 @@ from screenReading import readTurnValues
 class TWF_API:
     def __init__(self, coordsFolder, gameRegion):
         self.gameRegion = gameRegion
+        self.topGameRegion = (gameRegion[0], gameRegion[1], gameRegion[2], gameRegion[3]//2)
+        self.leftGameRegion = (gameRegion[0], gameRegion[1], gameRegion[2]//3, gameRegion[3])
         self.coords = dict()
         self.initCoords(coordsFolder)
         self.selected = None
@@ -35,18 +37,6 @@ class TWF_API:
             self.coords['mainUpgradeCoords'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
         with open(f'{coordFileFolder}/menuCoords.txt', 'r') as file:
             self.coords['menuCoords'] = [tuple(map(int, line.strip().split(','))) for line in file.readlines()]
-
-    def main(self):
-        print('initiating the third world farmer')
-        while True:
-            self.openMenus()
-            print('planting corn')
-            for i in range(18):
-                self.plantCrop('corn', i)
-            print('placing chickens')
-            for i in range(8):
-                self.placeAnimal('chicken', i)
-            self.passYear()
 
     def readValues(self):
         pass
@@ -150,24 +140,37 @@ class TWF_API:
         success = False
         while not success: # repeatedly try to click end turn
             pag.click(self.coords['endTurnCoords'][0])
-            time.sleep(3) # wait for calendar animation to finish
+            time.sleep(2.9) # wait for calendar animation to finish
             try: 
-                pag.locateCenterOnScreen('images/tidbits/annual report.png', region=self.gameRegion, confidence=0.9)
+                pag.locateCenterOnScreen('images/tidbits/annual report.png', region=self.topGameRegion, grayscale=True, confidence=0.9)
                 success = True
             except:
                 print('failed to end year, trying again')
         success = False
         while not success: # repeat logic to get to start new turn
             pag.click(self.coords['endTurnCoords'][1])
-            time.sleep(0.5) 
+            time.sleep(0.2) 
             try: 
-                pag.locateCenterOnScreen('images/tidbits/crops.png', region=self.gameRegion, confidence=0.9)
+                pag.locateCenterOnScreen('images/tidbits/crop2.png', region=self.leftGameRegion, grayscale=True, confidence=0.9)
                 success = True
             except:
                 print('failed to start new year, trying again') 
+        print('year passed!')
+
+class TWF_API_TESTER(TWF_API):
+    def __init__(self, coordsFolder, gameRegion):
+        super().__init__(coordsFolder, gameRegion)
+
+    def main(self):
+        print('entered debugging mode, press a hotkey to test function')
+        while True:
+            if keyboard.is_pressed('p'):
+                self.passYear()
+                time.sleep(0.2)
 
 
+# api = TWF_API_TESTER("coords/laptop", (480, 440, 2000, 1040))
+# time.sleep(3)
+# api.main()
 
-api = TWF_API("coords/laptop", (480, 440, 2000, 1040))
-time.sleep(3)
-api.main()
+
